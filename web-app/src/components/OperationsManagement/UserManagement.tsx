@@ -81,6 +81,7 @@ export function UserManagement({ accessToken, user }: UserManagementProps) {
   }
 
   function openCreate() {
+    setResetTarget(null);
     setEditingId(null);
     setForm(emptyForm);
     setNotice(null);
@@ -89,6 +90,7 @@ export function UserManagement({ accessToken, user }: UserManagementProps) {
   }
 
   function openEdit(item: ManagedUser) {
+    setResetTarget(null);
     setEditingId(item.id);
     setForm({
       fullName: item.fullName,

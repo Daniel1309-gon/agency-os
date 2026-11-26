@@ -81,11 +81,27 @@ export class AdminService {
     return row;
   }
 
-  async disableUser(id: string, actorId: string) { const [row] = await this.db.db.update(users).set({ status: 'DISABLED', updatedAt: new Date() }).where(and(eq(users.id, id), isNull(users.deletedAt))).returning({ id: users.id, status: users.status }); if (!row) throw new NotFoundException('User not found'); await this.auditService.record({ actorType: 'USER', actorUserId: actorId, action: 'user.disabled', entityType: 'user', entityId: row.id, result: 'SUCCESS', metadata: { userId: row.id } }); await this.authVersion.bump(row.id); return row; }
+  async disableUser(id: string, actorId: string) {
+    const row = await this.db.db.transaction(async (tx) => {
+      const [updated] = await tx.update(users).set({ status: 'DISABLED', updatedAt: new Date() }).where(and(eq(users.id, id), isNull(users.deletedAt))).returning({ id: users.id, status: users.status });
+      if (!updated) return null;
+      await this.authVersion.revokeUserRefreshTokens(updated.id, 'ADMIN_REVOKE', tx);
+      return updated;
+    });
+    if (!row) throw new NotFoundException('User not found');
+    await this.auditService.record({ actorType: 'USER', actorUserId: actorId, action: 'user.disabled', entityType: 'user', entityId: row.id, result: 'SUCCESS', metadata: { userId: row.id } });
+    await this.authVersion.bump(row.id);
+    return row;
+  }
 
-  /** Solo reactiva a un usuario DISABLED; sube `auth_version` igual que `disableUser` (decisión #22). */
+  /** Solo reactiva a un usuario DISABLED; revoca refresh tokens previos en la misma transacción y sube `auth_version` (decisión #22). */
   async enableUser(id: string, actorId: string) {
-    const [row] = await this.db.db.update(users).set({ status: 'ACTIVE', updatedAt: new Date() }).where(and(eq(users.id, id), isNull(users.deletedAt), eq(users.status, 'DISABLED'))).returning({ id: users.id, status: users.status });
+    const row = await this.db.db.transaction(async (tx) => {
+      const [updated] = await tx.update(users).set({ status: 'ACTIVE', updatedAt: new Date() }).where(and(eq(users.id, id), isNull(users.deletedAt), eq(users.status, 'DISABLED'))).returning({ id: users.id, status: users.status });
+      if (!updated) return null;
+      await this.authVersion.revokeUserRefreshTokens(updated.id, 'ADMIN_REVOKE', tx);
+      return updated;
+    });
     if (!row) {
       const existing = await this.db.db.query.users.findFirst({ columns: { id: true }, where: and(eq(users.id, id), isNull(users.deletedAt)) });
       if (!existing) throw new NotFoundException('User not found');

@@ -87,7 +87,7 @@ const managementRoutes: readonly WorkspaceRoute[] = [
   { id: 'assignments', path: '/app/asignaciones', label: 'Asignaciones', group: 'Operación', kicker: 'Operación por ventanas', title: 'Asignaciones y relevos', description: 'Programa el tramo real de cada operador y prepara relevos.', permission: 'profiles.read' },
   { id: 'crews', path: '/app/cuadrillas', label: 'Cuadrillas', group: 'Operación', kicker: 'Agrupación de operadores', title: 'Cuadrillas', description: 'Agrupa operadores, define su coordinador y administra la vigencia de cada miembro.', permission: 'crews.read' },
   { id: 'shifts', path: '/app/turnos', label: 'Turnos', group: 'Operación', kicker: 'Cobertura operativa', title: 'Turnos y overrides', description: 'Programa jornadas y excepciones horarias con trazabilidad.', permission: 'shifts.read' },
-  { id: 'payroll', path: '/app/nomina', label: 'Nómina', group: 'Operación', kicker: 'Liquidación y exportación', title: 'Periodos de nómina', description: 'Consulta los periodos liquidados y descarga el archivo Excel oficial.', permission: 'payroll.read', longPage: true },
+  { id: 'payroll', path: '/app/nomina', label: 'Nómina', group: 'Operación', kicker: 'Liquidación y exportación', title: 'Periodos de nómina', description: 'Administra periodos, ajustes, compensaciones por operador y descarga el archivo Excel oficial.', permission: 'payroll.read', longPage: true },
   cafeteriaSalesRoute,
   cafeteriaInventoryRoute,
   icebreakerReviewRoute,
@@ -97,7 +97,7 @@ const managementRoutes: readonly WorkspaceRoute[] = [
 ];
 
 const adminSecurityRoutes: readonly WorkspaceRoute[] = [
-  { id: 'security', path: '/app/seguridad', label: 'Seguridad', group: 'Control', kicker: 'Perímetro y estaciones', title: 'Estado de seguridad', description: 'Comprueba la salud de servicios y estaciones enroladas.', permission: 'devices.manage', longPage: true },
+  { id: 'security', path: '/app/seguridad', label: 'Seguridad', group: 'Control', kicker: 'Perímetro y estaciones', title: 'Estado de seguridad', description: 'Comprueba la salud de servicios, registra estaciones y administra certificados mTLS.', permission: 'devices.manage', longPage: true },
   { id: 'ipAllowlist', path: '/app/acceso-ip', label: 'Acceso por IP', group: 'Control', kicker: 'Perímetro de acceso', title: 'Allowlist IP', description: 'Administra las redes autorizadas para entrar a Agency OS.', permission: 'security.manage', longPage: true },
   { id: 'outbox', path: '/app/entregas', label: 'Entregas', group: 'Control', kicker: 'Outbox · Rocket.Chat', title: 'Cola de entregas', description: 'Revisa las entregas pendientes o fallidas y reintenta las que murieron.', permission: 'outbox.manage', longPage: true },
 ];

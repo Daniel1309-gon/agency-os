@@ -16,10 +16,11 @@ describe('operator compensation form (S1, FR-29)', () => {
       .toEqual({ commissionRate: 0.35, pointsToCopRate: 120, monthlyGoalPoints: 5000, validTo: '2027-01-01T05:00:00.000Z', note: 'Ajuste' });
   });
 
-  it('rejects a commission outside (0, 100], a non-positive rate and an inverted range', () => {
+  it('rejects a commission outside [0.01, 100], a non-positive rate and an inverted range', () => {
     const base = { commissionPercent: '40', pointsToCopRate: '100', monthlyGoalPoints: '', validFrom: '', validTo: '', note: '' };
-    expect(() => buildCompensationPayload({ ...base, commissionPercent: '0' })).toThrow('La comisión debe estar entre 0 y 100 %.');
-    expect(() => buildCompensationPayload({ ...base, commissionPercent: '101' })).toThrow('La comisión debe estar entre 0 y 100 %.');
+    expect(() => buildCompensationPayload({ ...base, commissionPercent: '0' })).toThrow('La comisión debe estar entre 0,01 y 100 %.');
+    expect(() => buildCompensationPayload({ ...base, commissionPercent: '0.004' })).toThrow('La comisión debe estar entre 0,01 y 100 %.');
+    expect(() => buildCompensationPayload({ ...base, commissionPercent: '101' })).toThrow('La comisión debe estar entre 0,01 y 100 %.');
     expect(() => buildCompensationPayload({ ...base, pointsToCopRate: '-1' })).toThrow('La tasa de conversión debe ser un número mayor que cero.');
     expect(() => buildCompensationPayload({ ...base, monthlyGoalPoints: '-5' })).toThrow('La meta mensual no puede ser negativa.');
     expect(() => buildCompensationPayload({ ...base, validFrom: '2027-01-01T00:00', validTo: '2026-12-01T00:00' })).toThrow('La vigencia final debe ser posterior a la inicial.');
@@ -38,6 +39,9 @@ describe('compensation validity label', () => {
   it('shows Bogota dates and an open end', () => {
     expect(compensationRangeLabel('["2026-12-01 05:00:00+00",)')).toMatch(/^Desde 01.*dic.*2026.*sin fecha final$/);
     expect(compensationRangeLabel('["2026-12-01 05:00:00+00","2027-01-01 05:00:00+00")')).toMatch(/^01.*dic.*2026.*—.*01.*ene.*2027/);
+    expect(compensationRangeLabel('["2026-11-01 05:00:00.123456+00",)')).toContain('sin fecha final');
+    expect(compensationRangeLabel('["2026-11-01 00:00:00-05","2026-12-01 00:00:00-05")')).toContain('—');
+    expect(compensationRangeLabel('empty')).toBe('Vigencia no disponible');
     expect(compensationRangeLabel(null)).toBe('Vigencia no disponible');
   });
 });

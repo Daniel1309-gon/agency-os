@@ -52,10 +52,11 @@ export function rateToPercent(rate: string | number): string {
 
 export function buildCompensationPayload(values: CompensationFormValues): CompensationPayload {
   const percent = Number(values.commissionPercent);
-  if (!values.commissionPercent.trim() || !Number.isFinite(percent) || percent <= 0 || percent > 100) throw new Error('La comisión debe estar entre 0 y 100 %.');
+  const commissionRate = percentToRate(values.commissionPercent);
+  if (!values.commissionPercent.trim() || !Number.isFinite(percent) || percent <= 0 || percent > 100 || commissionRate <= 0) throw new Error('La comisión debe estar entre 0,01 y 100 %.');
   const rate = Number(values.pointsToCopRate);
   if (!values.pointsToCopRate.trim() || !Number.isFinite(rate) || rate <= 0 || rate > 1_000_000) throw new Error('La tasa de conversión debe ser un número mayor que cero.');
-  const payload: CompensationPayload = { commissionRate: percentToRate(values.commissionPercent), pointsToCopRate: rate };
+  const payload: CompensationPayload = { commissionRate, pointsToCopRate: rate };
   if (values.monthlyGoalPoints.trim()) {
     const goal = Number(values.monthlyGoalPoints);
     if (!Number.isFinite(goal) || goal < 0) throw new Error('La meta mensual no puede ser negativa.');

@@ -101,7 +101,7 @@ export function OperatorCompensationPanel({ operators }: OperatorCompensationPan
         <form className="management-form" onSubmit={(event) => void submit(event)}>
           <div className="management-form__heading"><div><span className="panel-kicker">Nueva vigencia</span><strong>Registrar compensación</strong></div></div>
           <div className="management-form__grid">
-            <label><span>Comisión (%)</span><input required type="number" min="0" max="100" step="0.01" value={values.commissionPercent} onChange={(event) => updateField('commissionPercent', event.target.value)} placeholder="40" /></label>
+            <label><span>Comisión (%)</span><input required type="number" min="0.01" max="100" step="0.01" value={values.commissionPercent} onChange={(event) => updateField('commissionPercent', event.target.value)} placeholder="40" /></label>
             <label><span>Tasa puntos → COP</span><input required type="number" min="0" step="0.0001" value={values.pointsToCopRate} onChange={(event) => updateField('pointsToCopRate', event.target.value)} placeholder="100" /></label>
             <label><span>Meta mensual (puntos, opcional)</span><input type="number" min="0" step="1" value={values.monthlyGoalPoints} onChange={(event) => updateField('monthlyGoalPoints', event.target.value)} /></label>
             <label><span>Vigente desde</span><input type="datetime-local" value={values.validFrom} onChange={(event) => updateField('validFrom', event.target.value)} /></label>
