@@ -176,6 +176,7 @@ export const routeContracts = [
   route('POST', '/api/v1/users', 'GLOBAL'),
   route('PATCH', '/api/v1/users/{id}', 'RESOURCE'),
   route('POST', '/api/v1/users/{id}/disable', 'RESOURCE'),
+  route('POST', '/api/v1/users/{id}/enable', 'RESOURCE'),
   route('GET', '/api/v1/users/{id}/compensation', 'RESOURCE', 'NOT_APPLICABLE', 'UNBOUNDED'),
   route('POST', '/api/v1/users/{id}/compensation', 'RESOURCE'),
   route('GET', '/api/v1/roles', 'GLOBAL', 'NOT_APPLICABLE', 'UNBOUNDED'),

@@ -83,6 +83,19 @@ export class AdminService {
 
   async disableUser(id: string, actorId: string) { const [row] = await this.db.db.update(users).set({ status: 'DISABLED', updatedAt: new Date() }).where(and(eq(users.id, id), isNull(users.deletedAt))).returning({ id: users.id, status: users.status }); if (!row) throw new NotFoundException('User not found'); await this.auditService.record({ actorType: 'USER', actorUserId: actorId, action: 'user.disabled', entityType: 'user', entityId: row.id, result: 'SUCCESS', metadata: { userId: row.id } }); await this.authVersion.bump(row.id); return row; }
 
+  /** Solo reactiva a un usuario DISABLED; sube `auth_version` igual que `disableUser` (decisión #22). */
+  async enableUser(id: string, actorId: string) {
+    const [row] = await this.db.db.update(users).set({ status: 'ACTIVE', updatedAt: new Date() }).where(and(eq(users.id, id), isNull(users.deletedAt), eq(users.status, 'DISABLED'))).returning({ id: users.id, status: users.status });
+    if (!row) {
+      const existing = await this.db.db.query.users.findFirst({ columns: { id: true }, where: and(eq(users.id, id), isNull(users.deletedAt)) });
+      if (!existing) throw new NotFoundException('User not found');
+      throw new ConflictException('User is not disabled');
+    }
+    await this.auditService.record({ actorType: 'USER', actorUserId: actorId, action: 'user.enabled', entityType: 'user', entityId: row.id, result: 'SUCCESS', metadata: { userId: row.id } });
+    await this.authVersion.bump(row.id);
+    return row;
+  }
+
   async listCompensation(operatorId: string) {
     return this.db.db.select({ id: operatorCompensation.id, operatorId: operatorCompensation.operatorId, commissionRate: operatorCompensation.commissionRate, pointsToCopRate: operatorCompensation.pointsToCopRate, monthlyGoalPoints: operatorCompensation.monthlyGoalPoints, maxConcurrentProfiles: operatorCompensation.maxConcurrentProfiles, validRange: operatorCompensation.validRange, note: operatorCompensation.note, createdBy: operatorCompensation.createdBy, createdAt: operatorCompensation.createdAt }).from(operatorCompensation).where(eq(operatorCompensation.operatorId, operatorId)).orderBy(desc(operatorCompensation.createdAt));
   }

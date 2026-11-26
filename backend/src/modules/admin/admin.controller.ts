@@ -12,6 +12,7 @@ export class AdminController {
   @Post('users') @RequirePermissions('users.create') @UsePipes(new ZodValidationPipe(userCreateSchema)) create(@Body() body: UserCreateInput, @CurrentUser() user: AccessTokenClaims) { return this.admin.createUser(body, user.sub); }
   @Patch('users/:id') @RequirePermissions('users.update') @UsePipes(new ZodValidationPipe(userPatchSchema)) update(@Param('id') id: string, @Body() body: UserPatchInput, @CurrentUser() user: AccessTokenClaims) { return this.admin.updateUser(id, body, user.sub); }
   @Post('users/:id/disable') @RequirePermissions('users.disable') disable(@Param('id') id: string, @CurrentUser() user: AccessTokenClaims) { return this.admin.disableUser(id, user.sub); }
+  @Post('users/:id/enable') @RequirePermissions('users.disable') enable(@Param('id') id: string, @CurrentUser() user: AccessTokenClaims) { return this.admin.enableUser(id, user.sub); }
   @Get('users/:id/compensation') @RequirePermissions('payroll.configure') compensation(@Param('id') id: string) { return this.admin.listCompensation(id); }
   @Post('users/:id/compensation') @RequirePermissions('payroll.configure') @UsePipes(new ZodValidationPipe(compensationSchema)) addCompensation(@Param('id') id: string, @Body() body: CompensationInput, @CurrentUser() user: AccessTokenClaims) { return this.admin.addCompensation(id, body, user.sub); }
   @Get('roles') @RequirePermissions('rbac.read') roles() { return this.admin.roles(); }

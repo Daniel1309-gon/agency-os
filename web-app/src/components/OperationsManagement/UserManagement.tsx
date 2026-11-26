@@ -3,6 +3,8 @@ import { managedUserSchema, roleRecordSchema, type ManagedUser, type RoleRecord,
 import { ApiError, apiClient } from '../../services/api-client';
 import { roleLabels } from '../../types/roles';
 import { canManage, errorMessage } from './management-view';
+import { UserPasswordResetForm } from './UserPasswordResetForm';
+import { canReactivateUser, canResetPassword } from './user-admin-view';
 
 interface UserManagementProps {
   accessToken: string | null;
@@ -35,6 +37,7 @@ export function UserManagement({ accessToken, user }: UserManagementProps) {
   const [busyUserId, setBusyUserId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [resetTarget, setResetTarget] = useState<ManagedUser | null>(null);
 
   const loadUsers = useCallback(async () => {
     setIsLoading(true);
@@ -64,6 +67,14 @@ export function UserManagement({ accessToken, user }: UserManagementProps) {
   const canCreate = canManage(user.permissions, 'users.create');
   const canUpdate = canManage(user.permissions, 'users.update');
   const canDisable = canManage(user.permissions, 'users.disable');
+  const canReset = canResetPassword(user.permissions);
+
+  function openReset(item: ManagedUser) {
+    closeForm();
+    setNotice(null);
+    setError(null);
+    setResetTarget(item);
+  }
 
   function updateField(field: keyof UserForm, value: string) {
     setForm((current) => ({ ...current, [field]: value }));
@@ -140,6 +151,21 @@ export function UserManagement({ accessToken, user }: UserManagementProps) {
     }
   }
 
+  async function reactivate(item: ManagedUser) {
+    setBusyUserId(item.id);
+    setError(null);
+    setNotice(null);
+    try {
+      await apiClient.request(`/users/${item.id}/enable`, { method: 'POST', body: '{}' });
+      setNotice(`${item.fullName} quedó reactivado.`);
+      await loadUsers();
+    } catch (nextError) {
+      setError(nextError instanceof ApiError ? nextError.message : errorMessage(nextError, 'No pudimos reactivar el usuario.'));
+    } finally {
+      setBusyUserId(null);
+    }
+  }
+
   return (
     <section className="panel management-panel motion-safe:timeline-view motion-safe:animate-fade-in-up motion-safe:animate-range-[entry_0%_contain_20%]" id="section-04" aria-labelledby="users-management-title">
       <header className="panel-header">
@@ -162,6 +188,8 @@ export function UserManagement({ accessToken, user }: UserManagementProps) {
         <div className="management-form__actions"><button className="primary-button" type="submit" disabled={isSaving}>{isSaving ? 'Guardando…' : editingId ? 'Guardar cambios' : 'Crear usuario'} <span aria-hidden="true">↗</span></button></div>
       </form>}
 
+      {resetTarget && canReset && <UserPasswordResetForm key={resetTarget.id} target={resetTarget} onClose={() => setResetTarget(null)} onDone={(message) => { setResetTarget(null); setNotice(message); }} />}
+
       <div className="management-toolbar"><label className="management-search"><span>Buscar usuario</span><input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Nombre o correo" /></label><button className="quiet-button" type="button" onClick={() => void loadUsers()} disabled={isLoading}>Actualizar <span aria-hidden="true">↻</span></button></div>
       {isLoading && <p className="panel-state">Cargando usuarios…</p>}
       {!isLoading && !filteredUsers.length && <p className="panel-state">No hay usuarios que coincidan con la búsqueda.</p>}
@@ -176,7 +204,7 @@ export function UserManagement({ accessToken, user }: UserManagementProps) {
             <span className="management-muted" role="cell">{role ? roleLabels[role.code] ?? role.name : roleLabels[item.roleCode]}</span>
             <span role="cell"><span className={`management-status management-status--${item.status.toLowerCase()}`}>{statusLabel(item.status)}</span></span>
             <span className="management-muted" role="cell">{item.lastLoginAt ? new Date(item.lastLoginAt).toLocaleDateString('es-CO') : 'Sin acceso'}</span>
-            <div className="management-actions" role="cell">{canUpdate && <button className="row-action" type="button" onClick={() => openEdit(item)}>Editar</button>}{canDisable && item.status === 'ACTIVE' && <button className="row-action row-action--danger" type="button" onClick={() => void disable(item)} disabled={isBusy}>{isBusy ? '…' : 'Deshabilitar'}</button>}</div>
+            <div className="management-actions" role="cell">{canUpdate && <button className="row-action" type="button" onClick={() => openEdit(item)}>Editar</button>}{canDisable && item.status === 'ACTIVE' && <button className="row-action row-action--danger" type="button" onClick={() => void disable(item)} disabled={isBusy}>{isBusy ? '…' : 'Deshabilitar'}</button>}{canReset && <button className="row-action" type="button" onClick={() => openReset(item)}>Restablecer contraseña</button>}{canReactivateUser(user.permissions, item.status) && <button className="row-action" type="button" onClick={() => void reactivate(item)} disabled={isBusy}>{isBusy ? '…' : 'Reactivar'}</button>}</div>
           </div>;
         })}
       </div>}

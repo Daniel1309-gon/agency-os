@@ -18,6 +18,7 @@ export const AUDIT_ACTIONS = {
   'user.created': { entity: 'user', label: 'Usuario creado' },
   'user.updated': { entity: 'user', label: 'Usuario actualizado' },
   'user.disabled': { entity: 'user', label: 'Usuario deshabilitado' },
+  'user.enabled': { entity: 'user', label: 'Usuario reactivado' },
   'compensation.created': { entity: 'compensation', label: 'Compensación registrada' },
   'setting.updated': { entity: 'setting', label: 'Ajuste actualizado' },
   'feature_flag.updated': { entity: 'feature_flag', label: 'Feature flag actualizado' },
