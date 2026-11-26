@@ -72,6 +72,13 @@ Para repartir los puntos entre los turnos de 06:05, 14:05 y 22:05 necesitamos lo
    nómina. Si un operador consume más de lo que gana en el periodo, el total a pagar queda
    negativo. **¿Ese saldo pasa al periodo siguiente, se cobra aparte o hay un tope de consumo?**
    Mientras tanto, el sistema muestra el total negativo tal cual, sin arrastrarlo.
+7. **Metas: ¿en puntos brutos o en puntos con comisión?** El avance de la meta se calcula hoy con
+   los puntos brutos. Como el operador ve sus puntos ya multiplicados por su comisión (punto 2), si
+   ve también el avance en puntos brutos puede deducir su porcentaje de comisión. Ejemplo: con una
+   meta de 1.000 puntos, 500 puntos brutos y una comisión del 35%, hoy vería "500 de 1.000" junto
+   a sus 175 puntos. **¿Las metas se fijan en puntos brutos o en puntos con comisión?**
+   Recomendamos que el operador solo vea el porcentaje de avance (50%) y no las cifras, si las metas
+   son en puntos brutos.
 
 ## 3. Icebreakers con IA (bloquea FR-22 a FR-27)
 
