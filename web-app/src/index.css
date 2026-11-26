@@ -3561,6 +3561,41 @@ a:focus-visible {
   min-width: 820px;
 }
 
+.payroll-periods-table .management-table__head,
+.payroll-periods-table .management-table__row {
+  grid-template-columns: minmax(170px, 1.2fr) minmax(170px, 1fr) minmax(110px, 0.7fr) minmax(260px, 1.6fr);
+  min-width: 760px;
+}
+
+.management-table__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px 10px;
+}
+
+.management-subpanel {
+  margin-top: 24px;
+  border-top: 1px solid var(--line);
+  padding-top: 20px;
+}
+
+.management-subpanel > h3 {
+  margin: 0 0 14px;
+  color: var(--secondary);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.empty-state {
+  margin: 0;
+  padding: 20px 0;
+  color: var(--muted-soft);
+  font-size: 0.875rem;
+}
+
 .assignment-table .management-table__head,
 .assignment-table .management-table__row {
   grid-template-columns: minmax(220px, 1.35fr) minmax(130px, 0.85fr) minmax(180px, 1.1fr) minmax(100px, 0.7fr) minmax(190px, auto);
@@ -3863,7 +3898,8 @@ a:focus-visible {
 
   .assignment-table .management-table__row,
   .cafeteria-inventory-table .management-table__row,
-  .metrics-six-col-table .management-table__row {
+  .metrics-six-col-table .management-table__row,
+  .payroll-periods-table .management-table__row {
     grid-template-columns: minmax(0, 1fr) auto;
     min-width: 0;
   }
