@@ -17,6 +17,7 @@ import { CrewManagement } from '../../components/OperationsManagement/CrewManage
 import { IcebreakerModeration } from '../../components/OperationsManagement/IcebreakerModeration';
 import { PayrollManagement } from '../../components/OperationsManagement/PayrollManagement';
 import { ProfileManagement } from '../../components/OperationsManagement/ProfileManagement';
+import { RocketChatChannels } from '../../components/OperationsManagement/RocketChatChannels';
 import { ScheduledMessagesPanel } from '../../components/OperationsManagement/ScheduledMessagesPanel';
 import { ShiftManagement } from '../../components/OperationsManagement/ShiftManagement';
 import { UserManagement } from '../../components/OperationsManagement/UserManagement';
@@ -87,6 +88,7 @@ function WorkspaceContent({ route, accessToken, user, onNavigate }: WorkspaceCon
     case 'shifts': return <ShiftManagement accessToken={accessToken} user={user} />;
     case 'payroll': return <PayrollManagement accessToken={accessToken} user={user} />;
     case 'icebreakerReview': return <IcebreakerModeration accessToken={accessToken} user={user} />;
+    case 'rocketchatChannels': return <RocketChatChannels accessToken={accessToken} user={user} />;
     case 'messages': return <ScheduledMessagesPanel accessToken={accessToken} user={user} />;
     case 'metrics': return <ManagementOverview accessToken={accessToken} user={user} />;
     case 'security': return <SecurityOverview accessToken={accessToken} user={user} />;

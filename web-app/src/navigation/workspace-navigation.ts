@@ -15,6 +15,7 @@ export type WorkspacePageId =
   | 'payroll'
   | 'icebreakerReview'
   | 'messages'
+  | 'rocketchatChannels'
   | 'metrics'
   | 'security'
   | 'ipAllowlist'
@@ -59,6 +60,8 @@ const icebreakerReviewRoute: WorkspaceRoute = {
   longPage: true,
 };
 
+const rocketchatChannelsRoute: WorkspaceRoute = { id: 'rocketchatChannels', path: '/app/canales', label: 'Canales', group: 'Control', kicker: 'Comunicación interna', title: 'Canales de Rocket.Chat', description: 'Registra salas existentes de Rocket.Chat y revisa su membresía.', permission: 'chat.manage', longPage: true };
+
 const coordinationRoutes: readonly WorkspaceRoute[] = [
   { id: 'team', path: '/app/equipo', label: 'Equipo', group: 'Operación', kicker: 'Vista de coordinación', title: 'Tu equipo, en movimiento.', description: 'Supervisa cobertura, estados y alertas de tu cuadrilla.', permission: 'operators.monitor', showDate: true },
   { id: 'metrics', path: '/app/metricas', label: 'Métricas', group: 'Operación', kicker: 'Rendimiento de cuadrilla', title: 'Métricas por perfil', description: 'Consulta la actividad y el ranking de los perfiles asignados a tu cuadrilla.', permission: 'metrics.audit', showDate: true, longPage: true },
@@ -69,6 +72,7 @@ const coordinationRoutes: readonly WorkspaceRoute[] = [
   { id: 'shifts', path: '/app/turnos', label: 'Turnos', group: 'Operación', kicker: 'Cobertura operativa', title: 'Turnos y overrides', description: 'Programa jornadas y excepciones horarias con trazabilidad.', permission: 'shifts.read', longPage: true },
   icebreakerReviewRoute,
   { id: 'messages', path: '/app/mensajes', label: 'Mensajes', group: 'Control', kicker: 'Comunicación interna', title: 'Mensajes programados', description: 'Programa avisos puntuales o recurrentes entregados por Rocket.Chat.', permission: 'chat.manage', longPage: true },
+  rocketchatChannelsRoute,
   { id: 'audit', path: '/app/auditoria', label: 'Auditoría', group: 'Control', kicker: 'Trazabilidad · solo lectura', title: 'Panel de auditoría', description: 'Revisa acciones operativas con filtros y contexto sanitizado.', permission: 'audit.read', longPage: true },
 ];
 
@@ -88,6 +92,7 @@ const managementRoutes: readonly WorkspaceRoute[] = [
   cafeteriaInventoryRoute,
   icebreakerReviewRoute,
   { id: 'messages', path: '/app/mensajes', label: 'Mensajes', group: 'Control', kicker: 'Comunicación interna', title: 'Mensajes programados', description: 'Programa avisos puntuales o recurrentes entregados por Rocket.Chat.', permission: 'chat.manage', longPage: true },
+  rocketchatChannelsRoute,
   { id: 'audit', path: '/app/auditoria', label: 'Auditoría', group: 'Control', kicker: 'Trazabilidad · solo lectura', title: 'Panel de auditoría', description: 'Revisa acciones operativas con filtros y contexto sanitizado.', permission: 'audit.read' },
 ];
 
