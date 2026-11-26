@@ -3,6 +3,9 @@ import { managedDeviceSchema, notificationRecordSchema, readinessResponseSchema,
 import { ApiError, apiClient } from '../../services/api-client';
 import { canManage, errorMessage } from '../OperationsManagement/management-view';
 import { formatSecurityDate, isDeviceOnline } from './security-view';
+import { StationCertificateForm } from './StationCertificateForm';
+import { StationRegistrationForm } from './StationRegistrationForm';
+import { canRegisterCertificate } from './station-registration-view';
 
 interface SecurityOverviewProps {
   accessToken: string | null;
@@ -43,12 +46,17 @@ export function SecurityOverview({ accessToken, user }: SecurityOverviewProps) {
   const [busyDeviceId, setBusyDeviceId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
+  const [isRegistering, setIsRegistering] = useState(false);
+  const [certificateDeviceId, setCertificateDeviceId] = useState<string | null>(null);
   const canManageDevices = canManage(user.permissions, 'devices.manage');
+  const certificateDevice = devices.find((device) => device.id === certificateDeviceId) ?? null;
 
   useEffect(() => {
     if (!accessToken) return;
     let cancelled = false;
-    setIsLoading(true);
+    // Refreshes after a registration keep the panel mounted so the one-time code stays visible.
+    if (reloadKey === 0) setIsLoading(true);
     setError(null);
     const deviceRequest = canManageDevices ? apiClient.request<unknown>('/devices') : Promise.resolve([]);
     const alertRequest = canManageDevices ? apiClient.request<unknown>('/notifications') : Promise.resolve([]);
@@ -67,7 +75,7 @@ export function SecurityOverview({ accessToken, user }: SecurityOverviewProps) {
         if (!cancelled) setIsLoading(false);
       });
     return () => { cancelled = true; };
-  }, [accessToken, canManageDevices]);
+  }, [accessToken, canManageDevices, reloadKey]);
 
   async function readAlert(alert: NotificationRecord) {
     setBusyAlertId(alert.id);
@@ -136,7 +144,9 @@ export function SecurityOverview({ accessToken, user }: SecurityOverviewProps) {
           </div>}
         </>}
         {canManageDevices && <>
-          <div className="security-section-heading"><div><p className="panel-kicker">Control de estaciones</p><h3>Dispositivos enrolados</h3></div><span className="management-muted">Señal reciente: 15 min</span></div>
+          <div className="security-section-heading"><div><p className="panel-kicker">Control de estaciones</p><h3>Dispositivos enrolados</h3></div><div className="management-actions"><span className="management-muted">Señal reciente: 15 min</span>{!isRegistering && <button className="primary-button primary-button--compact" type="button" onClick={() => { setCertificateDeviceId(null); setIsRegistering(true); }}>Registrar equipo <span aria-hidden="true">+</span></button>}</div></div>
+          {isRegistering && <StationRegistrationForm onClose={() => setIsRegistering(false)} onCreated={() => setReloadKey((key) => key + 1)} />}
+          {certificateDevice && <StationCertificateForm key={certificateDevice.id} device={certificateDevice} onClose={() => setCertificateDeviceId(null)} onSaved={(message) => { setNotice(message); setCertificateDeviceId(null); setReloadKey((key) => key + 1); }} />}
           {!devices.length && <p className="panel-state">Todavía no hay estaciones enroladas.</p>}
           {devices.length > 0 && <div className="security-table security-table--devices" role="table" aria-label="Dispositivos enrolados">
             <div className="security-table__head" role="row"><span>Estación</span><span>Tipo</span><span>Estado</span><span>Certificado</span><span>Última señal</span><span>Acciones</span></div>
@@ -150,6 +160,7 @@ export function SecurityOverview({ accessToken, user }: SecurityOverviewProps) {
                 <div role="cell"><strong>{shortFingerprint(device.certFingerprint)}</strong><small>{device.certNotAfter ? `Vence ${formatSecurityDate(device.certNotAfter)}` : 'Sin vencimiento registrado'}</small></div>
                 <div role="cell"><strong>{device.lastSeenAt ? formatSecurityDate(device.lastSeenAt) : 'Nunca'}</strong><small>{isDeviceOnline(device.lastSeenAt) ? 'Conectado ahora' : 'Sin señal reciente'}</small></div>
                 <div className="management-actions" role="cell">
+                  {canRegisterCertificate(device.status) && !isConfirming && <button className="row-action" type="button" onClick={() => { setIsRegistering(false); setCertificateDeviceId(device.id); }}>Certificado</button>}
                   {device.status !== 'REVOKED' && !isConfirming && <button className="row-action row-action--danger" type="button" onClick={() => setConfirmingRevokeId(device.id)}>Revocar</button>}
                   {isConfirming && <><button className="row-action row-action--danger" type="button" onClick={() => void revokeDevice(device)} disabled={isBusy}>{isBusy ? '…' : 'Confirmar revocación'}</button><button className="row-action" type="button" onClick={() => setConfirmingRevokeId(null)} disabled={isBusy}>Cancelar</button></>}
                 </div>
