@@ -22,6 +22,7 @@ describe('workspace navigation', () => {
       '/app/inventario',
       '/app/icebreakers-revision',
       '/app/mensajes',
+      '/app/canales',
       '/app/seguridad',
       '/app/acceso-ip',
       '/app/entregas',
@@ -57,6 +58,16 @@ describe('workspace navigation', () => {
       expect(resolveWorkspaceRoute(role, ['cafeteria.manage', 'metrics.audit'], '/app/pedidos').path).toBe('/app/metricas');
     }
     expect(getWorkspaceRoutes('DIRECTOR_OPERATIVO', ['metrics.audit']).map((route) => route.path)).not.toContain('/app/ventas');
+  });
+
+  it('puts the Rocket.Chat channels screen right after messages for chat.manage, and keeps it from operators and the kitchen', () => {
+    const coordinator = getWorkspaceRoutes('COORDINADOR', ['chat.manage', 'audit.read']).map((route) => route.path);
+    expect(coordinator).toEqual(['/app/mensajes', '/app/canales', '/app/auditoria']);
+    expect(getWorkspaceRoutes('DIRECTOR_OPERATIVO', ['chat.manage']).map((route) => route.path)).toEqual(['/app/mensajes', '/app/canales']);
+    expect(getWorkspaceRoutes('ADMIN', ['*']).map((route) => route.path)).toContain('/app/canales');
+    expect(getWorkspaceRoutes('COORDINADOR', ['audit.read']).map((route) => route.path)).not.toContain('/app/canales');
+    expect(getWorkspaceRoutes('OPERADOR', ['chat.manage']).map((route) => route.path)).not.toContain('/app/canales');
+    expect(getWorkspaceRoutes('CAFETERIA', ['chat.manage']).map((route) => route.path)).not.toContain('/app/canales');
   });
 
   it('gives the operator their own payroll screen behind payroll.read, and keeps managers on the period list', () => {
@@ -95,7 +106,7 @@ describe('workspace navigation', () => {
     expect(groups.map(([group]) => group)).toEqual(['Operación', 'Punto', 'Control']);
     expect(groups[0][1].map((route) => route.path)).toEqual(['/app/metricas', '/app/usuarios', '/app/perfiles', '/app/asignaciones', '/app/cuadrillas', '/app/turnos', '/app/nomina']);
     expect(groups[1][1].map((route) => route.path)).toEqual(['/app/ventas', '/app/inventario']);
-    expect(groups[2][1].map((route) => route.path)).toEqual(['/app/icebreakers-revision', '/app/mensajes', '/app/seguridad', '/app/acceso-ip', '/app/entregas', '/app/auditoria']);
+    expect(groups[2][1].map((route) => route.path)).toEqual(['/app/icebreakers-revision', '/app/mensajes', '/app/canales', '/app/seguridad', '/app/acceso-ip', '/app/entregas', '/app/auditoria']);
   });
 
   it('intercepts only plain primary clicks so new-tab gestures keep working', () => {

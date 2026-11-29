@@ -87,7 +87,7 @@ Leyenda: **✔** sí · **—** no · **Solo lectura** ves la pantalla pero no p
 | Métricas por perfil | — | ✔ (su cuadrilla) | — | ✔ | ✔ |
 | Conciliación de puntos (Extensión vs Tableau) | — | — | — | ✔ | ✔ |
 | Usuarios: ver | — | ✔ | — | ✔ | ✔ |
-| Usuarios: crear, editar, deshabilitar | — | — | — | — | ✔ |
+| Usuarios: crear, editar, deshabilitar, reactivar y restablecer contraseña | — | — | — | — | ✔ |
 | Perfiles TalkyTimes: ver | — | ✔ | — | ✔ | ✔ |
 | Perfiles: crear y editar datos | — | ✔ | — | ✔ | ✔ |
 | Perfiles: retirar del catálogo | — | ✔ | — | ✔ | ✔ |
@@ -99,14 +99,15 @@ Leyenda: **✔** sí · **—** no · **Solo lectura** ves la pantalla pero no p
 | Icebreakers: revisar infracciones | — | ✔ | — | ✔ | ✔ |
 | Icebreakers: crear, editar o pausar reglas | — | — | — | — | ✔ |
 | Mensajes programados (Rocket.Chat) | — | ✔ | — | ✔ | ✔ |
+| Canales de Rocket.Chat: registrar, editar, desactivar y revisar membresía | — | ✔ (su cuadrilla) | — | ✔ | ✔ |
 | Nómina: ver periodos y líneas | — | — | — | ✔ | ✔ |
-| Nómina: exportar Excel (.xlsx) | — | — | — | — | ✔ |
+| Nómina: crear, calcular, bloquear, cerrar, ajustar, compensación y exportar Excel | — | — | — | — | ✔ |
 | Pedidos de cafetería (pantalla de cocina) | — | — | ✔ | — | — |
 | Menú de hoy | — | — | ✔ | — | — |
 | Ventas de cafetería | — | — | ✔ | ✔ | ✔ |
 | Inventario de cafetería | — | — | ✔ | ✔ | ✔ |
 | Auditoría (solo lectura) | — | ✔ | — | ✔ | ✔ |
-| Seguridad: estado, alertas y estaciones | — | — | — | — | ✔ |
+| Seguridad: estado, alertas, alta de estaciones, certificados y revocación | — | — | — | — | ✔ |
 | Acceso por IP | — | — | — | — | ✔ |
 | Entregas: cola de Rocket.Chat | — | — | — | — | ✔ |
 
@@ -138,7 +139,7 @@ Notas de la matriz:
 **Qué tener en cuenta:**
 
 - Si ya tenías una sesión abierta, verás brevemente "Verificando tu sesión segura…" antes de entrar.
-- El enlace **"¿Olvidaste tu contraseña?"** solo muestra el aviso "Contacta a coordinación para recuperar el acceso a tu cuenta." Hoy no hay restablecimiento desde la pantalla (ver [sección 7](#7-limitaciones-actuales--pendiente)).
+- El enlace **"¿Olvidaste tu contraseña?"** muestra el aviso "Contacta a coordinación para recuperar el acceso a tu cuenta." No hay autorecuperación desde el inicio de sesión; el Administrador la restablece desde **Usuarios** ([4.7](#47-usuarios-y-roles)).
 - La casilla **"Refresh seguro en cookie HttpOnly"** es informativa. No activa ni desactiva nada: tu sesión se renueva sola.
 - **Operadores:** por configuración predeterminada, solo puedes entrar durante tu ventana de turno programada o con una excepción aprobada vigente. Fuera de ese horario verás el mensaje indicado en la [sección 6.1](#61-entrar-al-sistema).
 
@@ -188,6 +189,7 @@ Rutas de cada sección (útiles si administración te pide abrir una pantalla co
 | Nómina | `/app/nomina` | Director, Administrador |
 | Icebreakers (revisión) | `/app/icebreakers-revision` | Coordinador, Director, Administrador |
 | Mensajes | `/app/mensajes` | Coordinador, Director, Administrador |
+| Canales | `/app/canales` | Coordinador, Director, Administrador |
 | Auditoría | `/app/auditoria` | Coordinador, Director, Administrador |
 | Pedidos (cocina) | `/app/pedidos` | Cafetería |
 | Menú | `/app/menu` | Cafetería |
@@ -477,7 +479,7 @@ Por diseño, no ves tus puntos brutos, la tasa de conversión ni tu porcentaje d
 
 ### 4.7 Usuarios y roles
 
-**Quién lo usa:** ver, Coordinador, Director Operativo y Administrador. Crear, editar y deshabilitar, solo Administrador.
+**Quién lo usa:** ver, Coordinador, Director Operativo y Administrador. Crear, editar, deshabilitar, reactivar y restablecer contraseñas, solo Administrador.
 **Dónde está:** menú → **Usuarios** (`/app/usuarios`). Título: **"Usuarios y roles"**.
 
 **Qué ves:** la tabla con **Persona** (nombre y correo), **Rol**, **Estado** (Activo, Suspendido o Deshabilitado) y **Último acceso** ("Sin acceso" si nunca entró). El campo **"Buscar usuario"** filtra por nombre o correo.
@@ -502,9 +504,19 @@ Por diseño, no ves tus puntos brutos, la tasa de conversión ni tu porcentaje d
 **Cómo deshabilitar un usuario (Administrador):**
 
 1. En una fila con estado **Activo**, pulsa **"Deshabilitar"**.
-2. Verás: "[nombre] quedó deshabilitado." La persona ya no podrá entrar.
+2. Verás: "[nombre] quedó deshabilitado." La persona ya no podrá entrar y sus sesiones activas se cierran.
 
-> **Nota:** la pantalla no tiene botón para restablecer contraseñas (ver [sección 7](#7-limitaciones-actuales--pendiente)).
+**Cómo reactivar un usuario (Administrador):**
+
+1. En una fila con estado **Deshabilitado**, pulsa **"Reactivar"**.
+2. Verás: "[nombre] quedó reactivado." La persona vuelve a estado **Activo** y puede iniciar sesión de nuevo.
+
+**Cómo restablecer una contraseña (Administrador):**
+
+1. En la fila del usuario, pulsa **"Restablecer contraseña"**.
+2. Escribe la **"Nueva contraseña temporal"** (entre 12 y 72 caracteres).
+3. Pulsa **"Restablecer contraseña ↗"**. Verás: "Contraseña de [nombre] restablecida. Deberá cambiarla en su próximo acceso."
+4. Entrega la contraseña temporal por un canal seguro. La persona deberá cambiarla al entrar ([3.2](#32-cambio-de-contraseña-obligatorio-primer-acceso)).
 
 ### 4.8 Perfiles TalkyTimes (catálogo y credenciales)
 
@@ -692,29 +704,69 @@ En la sección **"Reglas de TalkyTimes"**:
 
 **Cancelar:** pulsa **"Cancelar"** en un mensaje **Programado**. En una serie, se cancelan las ocurrencias pendientes: verás "Serie cancelada: no se enviarán más ocurrencias.".
 
-> Si la lista de canales está vacía, no hay canal que elegir. La creación de canales no tiene pantalla en Agency OS (ver [sección 7](#7-limitaciones-actuales--pendiente)).
+> Si la lista de canales está vacía, registra primero las salas existentes de Rocket.Chat en **Canales** ([4.13b](#413b-canales-de-rocketchat)).
+
+### 4.13b Canales de Rocket.Chat
+
+**Quién lo usa:** Coordinador (solo canales de sus cuadrillas), Director Operativo y Administrador (toda la agencia).
+**Dónde está:** menú → **Canales** (`/app/canales`). Título: **"Canales de Rocket.Chat"**.
+
+**Qué es:** el registro en Agency OS de salas que **ya existen en Rocket.Chat**, para enrutar mensajes programados, alertas y el bot. Agency OS no crea ni elimina salas en Rocket.Chat ni modifica sus miembros.
+
+**Cómo registrar un canal:**
+
+1. En **"Registrar canal"**, completa:
+   - **"ID de sala de Rocket.Chat"**: el identificador de la sala copiado desde Rocket.Chat (no el nombre visible).
+   - **"Nombre"**: nombre descriptivo dentro de Agency OS.
+   - **"Tipo de sala"**: **"Canal público"**, **"Grupo privado"** o **"Mensaje directo"**.
+   - **"Propósito"**: **"Cuadrilla"**, **"Alertas"**, **"General"** o **"Bot"**. Un Coordinador solo puede registrar canales con propósito **"Cuadrilla"**.
+   - **"Cuadrilla"**: obligatoria para Coordinador (solo sus cuadrillas activas). Administración y Dirección Operativa pueden dejar **"Sin cuadrilla (canal de toda la agencia)"**.
+2. Pulsa **"Registrar +"**. Verás: "Canal registrado."
+
+**Cómo editar o desactivar un canal:**
+
+- **Editar:** en la fila del canal, pulsa **"Editar"**, ajusta nombre, propósito o cuadrilla y pulsa **"Guardar"** (o **"Cancelar"**). Verás: "Canal actualizado."
+- **Desactivar:** pulsa **"Desactivar"** y luego **"Confirmar desactivación"** (o **"Cancelar"**). Verás: "Canal desactivado." Deja de recibir avisos desde Agency OS; la sala de Rocket.Chat no se elimina.
+
+**Cómo revisar la membresía (solo lectura):**
+
+1. En un canal vinculado a una cuadrilla (que no sea mensaje directo), pulsa **"Revisar membresía"**.
+2. Verás el panel **"Membresía de [canal]"** con el resumen de coincidencias y tres listas cuando haya diferencias: **"Faltan en la sala"**, **"Sin cuenta de Rocket.Chat vinculada"** y **"Sobran en la sala"**.
+3. Esta revisión **no cambia nada**: los ajustes de miembros se hacen directamente en Rocket.Chat o en **Cuadrillas** ([4.10](#410-cuadrillas)).
 
 ### 4.14 Nómina
 
-**Quién lo usa:** Director Operativo y Administrador (ver). Solo el Administrador puede exportar.
+**Quién lo usa:** Director Operativo y Administrador (ver). Crear, calcular, bloquear, cerrar, registrar ajustes, configurar compensación por operador y exportar Excel, solo los roles con el permiso correspondiente (Administrador por defecto).
 **Dónde está:** menú → **Nómina** (`/app/nomina`). Título: **"Periodos de nómina"**.
 
 **Qué ves:** la lista de periodos, con **Periodo**, **Rango** de fechas y **Estado** (**Abierto**, **Bloqueado**, **Cerrado** o **Pagado**).
 
-**Cómo ver el detalle:**
+**Cómo crear un periodo (Administrador):**
 
-1. En el periodo, pulsa **"Ver líneas"**.
-2. Verás la tabla **"Líneas calculadas · [periodo]"** con **Operador**, **Puntos**, **Neto COP**, **Cafetería COP** (el descuento por consumo) y **Estado**.
+1. En **"Crear periodo de nómina"**, completa **"Nombre"**, **"Inicio"**, **"Fin"** (fechas calendario de Bogotá, ambos días incluidos) y **"Tasa puntos → COP por defecto"**.
+2. Pulsa **"Crear periodo"**. Verás: "Periodo «[nombre]» creado." El periodo queda **Abierto**.
 
-> En la columna **Operador** se muestran solo los primeros 8 caracteres del identificador, no el nombre (ver [sección 7](#7-limitaciones-actuales--pendiente)).
+**Cómo calcular, bloquear y cerrar un periodo (Administrador):**
+
+1. En un periodo **Abierto**, pulsa **"Calcular"** para generar o actualizar las líneas con las compensaciones vigentes. Si falta la compensación de algún operador, el cálculo se detiene y lo indica.
+2. Pulsa **"Ver líneas"** para revisar la tabla **"Líneas calculadas · [periodo]"**, que muestra **Operador** (nombre completo), **Puntos**, **Neto COP**, **Cafetería COP** (el descuento por consumo) y **Estado**.
+3. Para agregar una bonificación, descuento, anticipo o corrección sobre una línea de un periodo **Abierto**, pulsa **"Ajustar"**, elige **"Tipo"** (**"Bonificación"**, **"Descuento"**, **"Anticipo"** o **"Corrección"**), escribe **"Monto COP"** (negativo para restar) y **"Motivo"**, y pulsa **"Registrar ajuste"**. El ajuste queda auditado y se suma a la línea en el archivo Excel del periodo.
+4. Cuando la revisión termine, pulsa **"Bloquear"** y luego **"Confirmar bloqueo"**. El periodo pasa a **Bloqueado**.
+5. En un periodo **Bloqueado**, pulsa **"Cerrar"** y luego **"Confirmar cierre"**. **Bloquear y cerrar no se pueden deshacer.**
+
+**Cómo configurar la compensación por operador (FR-29, Administrador):**
+
+1. En la parte inferior, en **"Compensación por operador · FR-29"**, elige el **"Operador"**. Verás su historial de vigencias.
+2. En **"Registrar compensación"**, completa **"Comisión (%)"**, **"Tasa puntos → COP"**, y de forma opcional **"Meta mensual (puntos, opcional)"**, **"Vigente desde"**, **"Vigente hasta (opcional)"** (en hora de Bogotá; sin inicio rige desde ahora, sin fin queda abierta) y **"Nota"**.
+3. Pulsa **"Registrar compensación"**. Las vigencias de un mismo operador no pueden solaparse.
 
 **Cómo exportar a Excel (Administrador):**
 
 1. En el periodo, pulsa **"Exportar Excel (.xlsx)"**.
 2. El archivo se descarga con un nombre del tipo **payroll-[inicio]_[fin].xlsx**. Verás: "Archivo [nombre] descargado correctamente."
-3. Según la pantalla, el archivo incluye el resumen del periodo, los ajustes y los descuentos de cafetería.
+3. El archivo incluye el resumen del periodo, los ajustes y los descuentos de cafetería.
 
-> Las fórmulas de cálculo están pendientes de confirmación (ver [sección 7](#7-limitaciones-actuales--pendiente)). Crear, calcular, bloquear o cerrar un periodo **no tiene pantalla**: lo hace administración técnica.
+> Las fórmulas definitivas de bonos, metas y horas extra siguen pendientes de confirmación (ver [sección 7](#7-limitaciones-actuales--pendiente)).
 
 ### 4.15 Cafetería: pedidos de cocina
 
@@ -824,13 +876,26 @@ Si el rango tiene más de 500 pedidos, la tabla muestra los 500 más recientes y
 - **"Alertas de abuso"** del vault: marca cada una como **"Marcar como leída"** después de revisarla.
 - **"Dispositivos enrolados"**: estación, tipo (**Administrativo** o **Estación**), estado (**Aprobado**, **Pendiente** o **Revocado**), certificado (huella abreviada y vencimiento) y última señal.
 
+**Cómo registrar una estación nueva:**
+
+1. En **"Dispositivos enrolados"**, pulsa **"Registrar equipo +"**.
+2. Completa **"Hostname"** (por ejemplo, "PC-OFICINA-01"), **"Etiqueta"** (por ejemplo, "Estación 1") y **"Tipo"** (**"Estación"** o **"Administrativo"**).
+3. Pulsa **"Registrar equipo ↗"**. El equipo queda **Pendiente** y la pantalla muestra una sola vez su **"Código de enrolamiento"** y su fecha de vencimiento.
+4. Entrega ese código por un canal seguro al técnico que instala la PC para que el instalador lo canjee, y pulsa **"Ya lo entregué, cerrar"**. Al cerrar, el código desaparece. Si vence antes de canjearse, crea un registro nuevo.
+
+**Cómo registrar o actualizar la huella del certificado:**
+
+1. En la fila de una estación **Aprobada**, pulsa **"Certificado"**.
+2. Pega la **"Huella SHA-256"** (64 caracteres hexadecimales; se aceptan dos puntos o espacios) y, si lo tienes, indica el **"Vencimiento opcional (hora de Bogotá)"**.
+3. Pulsa **"Registrar certificado ↗"**. Verás: "El certificado de [estación] quedó registrado." La huella reemplaza a la anterior: la PC dejará de autenticarse con el certificado viejo.
+
 **Cómo revocar una estación:**
 
 1. En la fila, pulsa **"Revocar"**.
 2. Pulsa **"Confirmar revocación"** (o **"Cancelar"**).
 3. Verás: "[estación] quedó revocado. Su certificado ya no autoriza ninguna operación."
 
-> Revocar es una acción sensible. La pantalla no tiene botón para volver a aprobar la estación: confirma con administración técnica antes de hacerlo.
+> Revocar es definitivo: una estación revocada no se vuelve a aprobar. Si esa PC vuelve a operar, regístrala como equipo nuevo con un certificado nuevo.
 
 ### 4.21 Acceso por IP (Administrador)
 
@@ -919,12 +984,13 @@ Este es el recorrido completo de un turno, de principio a fin.
 Este recorrido involucra a varios roles. Hazlo en este orden: si falta un paso, el operador no podrá abrir sus perfiles.
 
 1. **Administrador:** crea el usuario con el rol **Operador** en **Usuarios** ([4.7](#47-usuarios-y-roles)) y entrégale la contraseña inicial por un canal privado.
-2. **Coordinador, Director o Administrador:** agrega al operador a su cuadrilla en **Cuadrillas** ([4.10](#410-cuadrillas)).
-3. **Coordinador, Director o Administrador:** confirma que tiene turnos. Si su cuadrilla tiene una plantilla vigente, los turnos se generan solos; si no, crea un turno puntual en **Turnos** ([4.11](#411-turnos-plantillas-y-overrides)).
-4. **Coordinador, Director o Administrador:** revisa en **Perfiles** que cada perfil que trabajará tenga carpeta de Chrome vinculada y credencial **"Configurada"** ([4.8](#48-perfiles-talkytimes-catálogo-y-credenciales)).
-5. **Coordinador, Director o Administrador:** crea la asignación de esos perfiles al operador en **Asignaciones** ([4.9](#49-asignaciones-y-relevos)).
-6. **Administración técnica:** confirma que la PC donde trabajará está aprobada en **Seguridad** y tiene la extensión y el helper instalados ([9.1](#91-alta-de-una-pc-de-oficina), [9.2](#92-instalación-de-la-extensión-y-del-helper)).
-7. **Operador:** entra dentro de su ventana de turno, cambia la contraseña y abre un perfil de prueba ([3.2](#32-cambio-de-contraseña-obligatorio-primer-acceso), [4.1](#41-mis-perfiles-abrir-y-continuar-un-perfil)).
+2. **Administrador:** configura su comisión y tasa en **Nómina** → **"Compensación por operador · FR-29"** ([4.14](#414-nómina)) para que los futuros cálculos de nómina lo incluyan.
+3. **Coordinador, Director o Administrador:** agrega al operador a su cuadrilla en **Cuadrillas** ([4.10](#410-cuadrillas)).
+4. **Coordinador, Director o Administrador:** confirma que tiene turnos. Si su cuadrilla tiene una plantilla vigente, los turnos se generan solos; si no, crea un turno puntual en **Turnos** ([4.11](#411-turnos-plantillas-y-overrides)).
+5. **Coordinador, Director o Administrador:** revisa en **Perfiles** que cada perfil que trabajará tenga carpeta de Chrome vinculada y credencial **"Configurada"** ([4.8](#48-perfiles-talkytimes-catálogo-y-credenciales)).
+6. **Coordinador, Director o Administrador:** crea la asignación de esos perfiles al operador en **Asignaciones** ([4.9](#49-asignaciones-y-relevos)).
+7. **Administrador y administración técnica:** confirma que la PC donde trabajará está aprobada en **Seguridad** ([4.20](#420-seguridad-estado-alertas-y-estaciones-administrador)) y tiene el agente local instalado ([9.1](#91-alta-de-una-pc-de-oficina), [9.3](#93-modos-de-apertura-de-perfiles)).
+8. **Operador:** entra dentro de su ventana de turno, cambia la contraseña y abre un perfil de prueba ([3.2](#32-cambio-de-contraseña-obligatorio-primer-acceso), [4.1](#41-mis-perfiles-abrir-y-continuar-un-perfil)).
 
 ### 5.2 Baja de un operador
 
@@ -942,8 +1008,8 @@ Este recorrido involucra a varios roles. Hazlo en este orden: si falta un paso, 
 ### 5.4 Una PC de oficina se pierde, se cambia o su certificado vence
 
 1. **Administrador:** revoca la estación en **Seguridad** si la PC se perdió o dejará de usarse ([4.20](#420-seguridad-estado-alertas-y-estaciones-administrador)). Las sesiones de esa PC dejan de autorizarse.
-2. **Administrador:** revisa la fecha de **vencimiento del certificado** en la misma tabla y pide a administración técnica que lo renueve antes de esa fecha. La renovación no tiene pantalla. Una PC con el certificado vencido no puede abrir perfiles.
-3. **Administración técnica:** enrola la PC nueva siguiendo el apéndice [9.1](#91-alta-de-una-pc-de-oficina).
+2. **Administrador y administración técnica:** revisa la fecha de **vencimiento del certificado** en la misma tabla. Cuando administración técnica emita el certificado nuevo para una estación **Aprobada**, registra su huella en **Seguridad** con **"Certificado"** antes del vencimiento. Una PC con el certificado vencido no puede abrir perfiles.
+3. **Administrador y administración técnica:** si es una PC nueva, regístrala en **Seguridad** con **"Registrar equipo +"**, entrega el código de un solo uso y completa el enrolamiento según el apéndice [9.1](#91-alta-de-una-pc-de-oficina).
 
 ## 6. Preguntas frecuentes y solución de problemas
 
@@ -1017,11 +1083,9 @@ Esta sección es importante para no esperar funciones que todavía no existen. C
 - **Cambio de comisión a mitad de mes:** hoy cada día del periodo se liquida con la comisión y la tasa vigentes ese día. Pendiente de confirmación por la clienta.
 - **Tasa general por periodo:** pendiente de decidir si se necesita.
 - **Saldo negativo por consumo de cafetería:** si el consumo supera lo ganado, el total queda negativo. No se arrastra al periodo siguiente ni tiene tope. Pendiente de decidir.
-- **Crear, calcular, bloquear y cerrar un periodo** no tiene pantalla. Lo hace administración técnica.
 - **Mi nómina sin descuentos:** la pantalla del operador muestra puntos y pago estimado, pero no el descuento de cafetería ni los ajustes del periodo.
-- **Nombre del operador en las líneas:** se ven los primeros 8 caracteres del identificador.
 - **Horas extra:** el registro existe, pero el cálculo en nómina todavía no está hecho.
-- **Competencias:** existe una tabla de posiciones básica en el sistema, sin pantalla propia.
+- **Competencias:** existe una tabla de posiciones básica en el sistema, sin pantalla propia (a la espera de confirmar alcance).
 
 ### 7.2 Tableau y puntos por hora
 
@@ -1045,14 +1109,13 @@ Esta sección es importante para no esperar funciones que todavía no existen. C
 
 ### 7.5 Perfiles, sesiones y accesos
 
-- **Restablecer contraseñas:** la pantalla de inicio solo remite a coordinación, y la pantalla de usuarios no tiene botón para restablecer. Lo hace administración técnica.
+- **Recuperación automática de contraseña:** la pantalla de inicio solo remite a coordinación; no hay envío automático de correo. El Administrador restablece la contraseña temporal desde **Usuarios** ([4.7](#47-usuarios-y-roles)).
 - **Alerta del operador:** el semáforo puede mostrar "Alerta", pero la operadora no tiene un botón para declararla. Hoy se hace por administración técnica.
 - **Terminar un turno a mano:** el turno se cierra solo a su hora programada. No hay botón para hacerlo antes.
 - **Recordar sesión:** la casilla de la pantalla de inicio no tiene función.
 
 ### 7.6 Comunicación
 
-- **Canales de Rocket.Chat:** su creación y mantenimiento no tienen pantalla.
 - **Mensajes inmediatos:** solo hay mensajes programados en la web.
 - **Base de conocimiento y bot:** no tienen pantalla en la aplicación web.
 
@@ -1060,8 +1123,6 @@ Esta sección es importante para no esperar funciones que todavía no existen. C
 
 - **Traductor:** no está construido.
 - **Interacciones por país:** están bloqueadas por una decisión externa y no están disponibles.
-- **Alta de estaciones y códigos de enrolamiento:** no tienen pantalla. Lo hace administración técnica.
-- **Tarifas por operador y compensación:** no tienen pantalla. Lo hace administración técnica.
 - **Configuración y banderas de funcionalidad:** no tienen pantalla.
 
 ### 7.8 Idioma y disponibilidad
@@ -1111,10 +1172,10 @@ Esta sección es importante para no esperar funciones que todavía no existen. C
 
 ### 9.1 Alta de una PC de oficina
 
-1. Administración crea el registro de la estación. El sistema genera un **código de un solo uso** con vencimiento. Este paso no tiene pantalla: se hace por la API.
-2. En la PC, el instalador del helper canjea el código y presenta el **certificado de equipo** de esa PC.
-3. El sistema registra la **huella** del certificado. No se guarda ningún secreto.
-4. En **Seguridad** la estación aparece con su estado (**Pendiente**, **Aprobado** o **Revocado**). Desde ahí también se puede revocar.
+1. Administración registra la estación en **Seguridad** con **"Registrar equipo +"** ([4.20](#420-seguridad-estado-alertas-y-estaciones-administrador)). El sistema genera un **código de un solo uso** con vencimiento y lo muestra una sola vez.
+2. En la PC, el instalador canjea el código (por ejemplo, con `--enroll-code-file`) y presenta el **certificado de equipo** de esa PC.
+3. El sistema registra la **huella** del certificado. No se guarda ningún secreto. Si luego se renueva el certificado de una estación **Aprobada**, administración puede actualizar su huella desde **"Certificado"**.
+4. En **Seguridad** la estación aparece con su estado (**Pendiente**, **Aprobado** o **Revocado**). Desde ahí también se puede revocar (la revocación es definitiva).
 
 ### 9.2 Instalación de la extensión y del helper
 
@@ -1145,11 +1206,9 @@ En el modo de agente local, el propio agente completa los campos de TalkyTimes y
 
 Estas tareas no tienen pantalla y requieren administración técnica:
 
-- Alta de estaciones y códigos de enrolamiento.
-- Restablecimiento de contraseñas de usuarios.
-- Cálculo, bloqueo y cierre de periodos de nómina; tarifas de compensación; metas y competencias.
-- Creación y mantenimiento de canales de Rocket.Chat y mensajes inmediatos.
-- Gestión de vistas de Tableau y de la base de conocimiento.
+- Metas de nómina por periodo/cuadrilla y competencias.
+- Mensajes inmediatos por Rocket.Chat (en la web hay mensajes programados y canales).
+- Gestión de vistas de Tableau y de la base de conocimiento del bot.
 - Cancelación de pedidos ya aceptados (la hace cafetería desde su propio rol).
 - Configuración general y banderas de funcionalidad.
 
