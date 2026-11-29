@@ -240,3 +240,58 @@ export function halfOpen(from: Date | string, to: Date | string): string {
 export function isoOffset(minutes: number): string {
   return new Date(Date.now() + minutes * 60_000).toISOString();
 }
+
+/**
+ * Crea (idempotente) un rol de login que hereda `agency_app` exactamente como el
+ * rol de runtime real de produccion — sujeto a RLS y sin `BYPASSRLS` — y devuelve
+ * la URL de conexion que autentica con el. Es la unica forma de que una prueba
+ * ejercite las politicas RLS: si la suite conecta con el superusuario dueño, RLS
+ * no se aplica y una escritura que en produccion muere con 42501 pasa como verde.
+ */
+export async function createAppLoginRole(
+  context: TestContext,
+  roleName: string,
+  password: string,
+): Promise<string> {
+  await context.pool.query(`
+    DO $$
+    BEGIN
+      IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = '${roleName}') THEN
+        CREATE ROLE ${roleName} LOGIN PASSWORD '${password}' NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT;
+      END IF;
+      ALTER ROLE ${roleName} INHERIT;
+      GRANT agency_app TO ${roleName};
+    END
+    $$;
+  `);
+  const url = new URL(context.config.get('DATABASE_URL'));
+  url.username = roleName;
+  url.password = password;
+  return url.toString();
+}
+
+/**
+ * `DatabaseService` autenticado como ese rol de login. Sus dos pools (el del
+ * request y el reservado de `independentTransaction`) usan la misma credencial,
+ * asi que RLS se aplica tambien en los registros que sobreviven a un rollback.
+ */
+export async function createAppDatabaseService(
+  context: TestContext,
+  connectionUrl: string,
+): Promise<DatabaseService> {
+  const config = {
+    get: (key: string) => {
+      if (key === 'DATABASE_URL' || key === 'DATABASE_APP_URL') return connectionUrl;
+      if (key === 'DATABASE_RUNTIME_ROLE') return 'app';
+      return context.config.get(key as never);
+    },
+  } as unknown as ConfigService;
+  const database = new DatabaseService(config, new LoggerService('silent'));
+  await database.onModuleInit();
+  return database;
+}
+
+/** Suelta el rol de login. Tolerante: si no llego a crearse, no falla. */
+export async function dropAppLoginRole(context: TestContext, roleName: string): Promise<void> {
+  await context.pool.query(`DROP ROLE IF EXISTS ${roleName}`).catch(() => undefined);
+}
